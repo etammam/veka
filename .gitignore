@@ -63,3 +63,10 @@ fastlane/test_output
 
 # macOS
 .DS_Store
+
+# Node / semantic-release
+node_modules/
+npm-debug.log*
+
+# Release build output
+/dist/

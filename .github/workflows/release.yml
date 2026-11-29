@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Semantic release
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Install semantic-release
+        run: |
+          npm install -g semantic-release@^24.0.0 \
+              @semantic-release/changelog@^6.0.0 \
+              @semantic-release/git@^10.0.0 \
+              @semantic-release/github@^11.0.0 \
+              @semantic-release/commit-analyzer@^13.0.0 \
+              @semantic-release/release-notes-generator@^14.0.0 \
+              conventional-changelog-conventionalcommits@^8.0.0
+
+      - name: Run semantic-release
+        id: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          semantic-release
+          # Fetch the tag semantic-release just created and check whether it
+          # points at this commit — that tells us a release was actually made.
+          git fetch --tags --force origin
+          TAG=$(git tag --points-at HEAD | grep -E '^v[0-9]' | sort -V | tail -n 1 || true)
+          if [ -n "$TAG" ]; then
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+            echo "new_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "new_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release artifacts
+        if: steps.semantic-release.outputs.new_release == 'true'
+        run: ./scripts/build-release.sh "${{ steps.semantic-release.outputs.version }}"
+
+      - name: Upload release assets
+        if: steps.semantic-release.outputs.new_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "v${{ steps.semantic-release.outputs.version }}" \
+            "dist/Vecka-${{ steps.semantic-release.outputs.version }}.zip" \
+            "dist/Vecka-${{ steps.semantic-release.outputs.version }}.dmg" \
+            --clobber
