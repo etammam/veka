@@ -3,180 +3,482 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vecka — ISO week numbers in your menu bar</title>
-  <meta name="description" content="Vecka is a small macOS menu bar app that always shows the current ISO 8601 week number.">
+  <title>Vecka — ISO 8601 week numbers in your macOS menu bar</title>
+  <meta name="description" content="Vecka is a tiny, native macOS menu bar utility that shows the current ISO 8601 week number, week boundaries, and a scrollable year-by-weeks calendar.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Vecka — ISO week numbers in your menu bar">
-  <meta property="og:description" content="A tiny macOS menu bar app that always shows the current ISO 8601 week number.">
+  <meta property="og:title" content="Vecka — ISO 8601 week numbers in your macOS menu bar">
+  <meta property="og:description" content="Glance up, know the week. A tiny, native SwiftUI menu bar utility for ISO 8601 week numbers on macOS.">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230071e3'/%3E%3Ctext x='50' y='70' font-family='Helvetica,Arial,sans-serif' font-size='56' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EV%3C/text%3E%3C/svg%3E">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --fg: #1d1d1f;
-      --muted: #6e6e73;
-      --card: #f5f5f7;
-      --accent: #0071e3;
-      --line: #d2d2d7;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000000;
-        --fg: #f5f5f7;
-        --muted: #a1a1a6;
-        --card: #1c1c1e;
-        --accent: #2997ff;
-        --line: #3a3a3c;
-      }
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    main {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 72px 16px 64px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 6px 12px;
-    }
-    .badge .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    h1 {
-      font-size: clamp(34px, 6vw, 52px);
-      line-height: 1.08;
-      letter-spacing: -0.02em;
-      margin: 24px 0 16px;
-    }
-    h1 span { color: var(--accent); }
-    .lede {
-      font-size: clamp(17px, 2.4vw, 20px);
-      color: var(--muted);
-      max-width: 34em;
-      margin: 0 0 36px;
-    }
-    .menubar {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 14px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 48px;
-      overflow: hidden;
-    }
-    .menubar .app {
-      color: var(--fg);
-      font-weight: 600;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 2px 8px;
-    }
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .features li {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .features h2 {
-      font-size: 15px;
-      margin: 0 0 6px;
-    }
-    .features p {
-      font-size: 14px;
-      color: var(--muted);
-      margin: 0;
-    }
-    footer {
-      margin-top: 56px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-  </style>
+  <meta name="theme-color" content="#f8f8f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <div class="badge"><span class="dot"></span><span id="this-week">This week</span></div>
-    <h1>The week number,<br>always in <span>sight</span>.</h1>
-    <p class="lede">
-      Vecka is a tiny macOS menu bar app that shows the current ISO 8601 week
-      number. Glance up, know the week — no calendar app required.
-    </p>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark tabular" id="brand-week" aria-hidden="true">W</span>
+        <span>Vecka</span>
+        <span class="brand-sub">/ˈvɛkːa/ · week</span>
+      </a>
 
-    <div class="menubar" aria-hidden="true">
-      <span>9:41</span>
-      <span class="app">Week 48</span>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link nav-link-hide-sm" href="#features">Features</a>
+        <a class="nav-link nav-link-hide-sm" href="#iso-8601">ISO 8601</a>
+        <a class="nav-link" href="#download">Download</a>
+        <a class="icon-btn" href="https://github.com/etammam/veka" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle appearance">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+          </svg>
+        </button>
+      </nav>
     </div>
+  </header>
 
-    <ul class="features">
-      <li>
-        <h2>At a glance</h2>
-        <p>The week number lives in the menu bar and rolls over automatically at midnight.</p>
-      </li>
-      <li>
-        <h2>Week boundaries</h2>
-        <p>See exactly when the current week starts and ends, even across year changes.</p>
-      </li>
-      <li>
-        <h2>Year by weeks</h2>
-        <p>Browse the whole year as a Monday-to-Sunday grid organized by week number.</p>
-      </li>
-    </ul>
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong class="tabular" id="hero-iso-code">This week</strong>
+            <span class="status-sep" aria-hidden="true">·</span>
+            <span class="tabular" id="hero-date-span">ISO 8601</span>
+          </div>
 
-    <footer>
-      <span>ISO 8601 · Weeks start Monday</span>
-      <span>Built with SwiftUI</span>
-    </footer>
+          <h1 class="hero-title">
+            The week number,<br>always in <span class="accent-word">sight</span>.
+          </h1>
+
+          <p class="hero-lede">
+            Vecka is a tiny, native macOS menu bar app that keeps the current
+            ISO 8601 week number one glance away. Check week boundaries or scroll
+            the whole year — no calendar app required.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="hero-download-btn" href="https://github.com/etammam/veka/releases" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download for macOS</span>
+              <span class="btn-version tabular" id="hero-version" hidden></span>
+            </a>
+
+            <a class="btn btn-secondary" href="https://github.com/etammam/veka" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+              </svg>
+              <span>View on GitHub</span>
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+              macOS 15+
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              Native SwiftUI
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Free &amp; Open Source
+            </span>
+          </div>
+        </div>
+
+        <!-- Live Interactive macOS Menu Bar + Popover -->
+        <div class="stage-wrap" id="stage-wrap" data-accent="blue">
+          <div class="macos-stage" aria-label="Interactive Vecka macOS menu bar preview">
+            <div class="macos-menubar">
+              <div class="menubar-left" aria-hidden="true">
+                <span class="menubar-app-name">Finder</span>
+                <span class="menubar-menu-item">File</span>
+                <span class="menubar-menu-item">Edit</span>
+                <span class="menubar-menu-item">View</span>
+              </div>
+              <div class="menubar-right">
+                <button
+                  type="button"
+                  class="menubar-vecka-btn tabular"
+                  id="menubar-toggle"
+                  aria-expanded="true"
+                  aria-controls="vecka-popover"
+                  title="Click to toggle Vecka popover"
+                >Week —</button>
+                <span class="menubar-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                    <line x1="12" y1="20" x2="12.01" y2="20"/>
+                  </svg>
+                </span>
+                <span class="menubar-clock tabular" id="menubar-clock">Sun Nov 29 9:41</span>
+              </div>
+            </div>
+
+            <div class="macos-canvas">
+              <div class="desktop-hint" id="desktop-hint" aria-hidden="true">
+                <div class="desktop-hint-pill">
+                  <span>Vecka sits quietly in your menu bar</span>
+                  <button type="button" class="desktop-hint-btn" id="reopen-popover">Open</button>
+                </div>
+              </div>
+
+              <div class="vecka-popover" id="vecka-popover" role="region" aria-label="Vecka interactive week popover">
+                <div class="pop-header">
+                  <div class="pop-week-block">
+                    <span class="pop-week-label" id="pop-week-label">WEEK</span>
+                    <span class="pop-week-num tabular" id="pop-week-num">—</span>
+                  </div>
+                  <div class="pop-dates">
+                    <div class="pop-date-row">
+                      <span class="pop-date-label">Starts</span>
+                      <span class="pop-date-val tabular" id="pop-week-start">—</span>
+                    </div>
+                    <div class="pop-date-row">
+                      <span class="pop-date-label">Ends</span>
+                      <span class="pop-date-val tabular" id="pop-week-end">—</span>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="pop-divider">
+
+                <div class="pop-calendar">
+                  <div class="pop-year-nav">
+                    <button type="button" class="pop-year-arrow" id="pop-prev-year" aria-label="Previous year" title="Previous year">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"/>
+                      </svg>
+                    </button>
+                    <button type="button" class="pop-year-btn tabular" id="pop-year-btn" title="Jump to the current week">2026</button>
+                    <button type="button" class="pop-year-arrow" id="pop-next-year" aria-label="Next year" title="Next year">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="pop-weekdays" aria-hidden="true">
+                    <span></span>
+                    <span class="pop-weekday">M</span>
+                    <span class="pop-weekday">T</span>
+                    <span class="pop-weekday">W</span>
+                    <span class="pop-weekday">T</span>
+                    <span class="pop-weekday">F</span>
+                    <span class="pop-weekday">S</span>
+                    <span class="pop-weekday">S</span>
+                  </div>
+
+                  <div class="pop-weeks-scroll" id="pop-weeks-scroll" tabindex="0" aria-label="Weeks of the year">
+                    <div class="pop-weeks-list" id="pop-weeks-list"></div>
+                  </div>
+                </div>
+
+                <hr class="pop-divider">
+
+                <div class="pop-footer">
+                  <span class="pop-iso-tag">ISO 8601</span>
+                  <button type="button" class="pop-quit-btn" id="pop-quit-btn">Quit</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-controls">
+            <span class="stage-caption">Interactive preview — scroll weeks, switch years, or click a row</span>
+            <div class="accent-swatches" role="group" aria-label="Preview macOS accent color">
+              <span class="swatch-label">Accent</span>
+              <button type="button" class="swatch" data-accent-pick="blue" style="--swatch-color: #0071e3;" aria-label="Blue accent" aria-pressed="true"></button>
+              <button type="button" class="swatch" data-accent-pick="indigo" style="--swatch-color: #5e5ce6;" aria-label="Indigo accent" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent-pick="vermilion" style="--swatch-color: #e5484d;" aria-label="Vermilion accent" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent-pick="emerald" style="--swatch-color: #1d9a6c;" aria-label="Emerald accent" aria-pressed="false"></button>
+              <button type="button" class="swatch" data-accent-pick="graphite" style="--swatch-color: #636366;" aria-label="Graphite accent" aria-pressed="false"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Week Telemetry Band -->
+    <section class="telemetry-section" aria-label="Current ISO 8601 week status">
+      <div class="container">
+        <div class="telemetry-card">
+          <div class="telemetry-grid">
+            <div class="metric">
+              <span class="metric-label">Current ISO Week</span>
+              <span class="metric-value mono" id="tel-iso-code">—</span>
+              <div class="week-pips" id="tel-week-pips" aria-label="Days of the current week"></div>
+            </div>
+
+            <div class="metric">
+              <span class="metric-label">Week Boundaries</span>
+              <span class="metric-value tabular" id="tel-span">—</span>
+              <span class="metric-sub" id="tel-day-of-week">Monday to Sunday</span>
+            </div>
+
+            <div class="metric">
+              <span class="metric-label">ISO Year Length</span>
+              <span class="metric-value tabular" id="tel-year-weeks">—</span>
+              <span class="metric-sub tabular" id="tel-weeks-left">—</span>
+            </div>
+          </div>
+
+          <div class="year-rail-wrap">
+            <div class="year-rail-header">
+              <span class="tabular" id="rail-label">Year progress</span>
+              <span class="mono" id="rail-percent">—</span>
+            </div>
+            <div class="year-rail" id="year-rail" role="img" aria-label="Visual timeline of weeks in the current ISO year"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Design &amp; Craft</p>
+          <h2 class="section-title">Does one small job, and gets every detail right.</h2>
+          <p class="section-desc">
+            No accounts, no preferences maze, no dock icon. Just accurate ISO 8601
+            week numbers built directly for the macOS menu bar.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15 15"/>
+              </svg>
+            </div>
+            <h3>Always in your menu bar</h3>
+            <p>
+              The current week sits right beside your clock as <strong>Week <span class="tabular" id="feat-week-num">48</span></strong>.
+              A lightweight timer refreshes every minute so it rolls over cleanly at
+              Monday midnight without relaunching.
+            </p>
+            <div class="feature-code">MenuBarExtra · .menuBarExtraStyle(.window)</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="9 8 5 12 9 16"/>
+                <polyline points="15 8 19 12 15 16"/>
+              </svg>
+            </div>
+            <h3>Clear week boundaries</h3>
+            <p>
+              Open the popover to see exact Monday start and Sunday end dates at a
+              glance. When a week straddles December and January, Vecka automatically
+              appends the year so there is never ambiguity.
+            </p>
+            <div class="feature-code">Monday 00:00 → Sunday 23:59</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="3"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <h3>The whole year, by weeks</h3>
+            <p>
+              Scroll every week of the ISO year in a compact Monday-to-Sunday grid.
+              Step into past or future years, and click the year label at any time to
+              snap straight back to the current week.
+            </p>
+            <div class="feature-code">W1–W52 / W53 · Instant return to today</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <h3>Pure native SwiftUI</h3>
+            <p>
+              Adapts automatically to macOS light mode, dark mode, and your system
+              accent color. Zero third-party dependencies, DST-safe calendar
+              arithmetic, and thoroughly unit-tested week math.
+            </p>
+            <div class="feature-code">SwiftUI · Calendar(identifier: .iso8601)</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ISO 8601 Interactive Explorer -->
+    <section class="section" id="iso-8601">
+      <div class="container">
+        <div class="iso-card">
+          <div class="iso-copy">
+            <div>
+              <p class="section-eyebrow">Precision</p>
+              <h2 class="section-title">Strict ISO 8601,<br>edge cases included.</h2>
+              <p class="section-desc">
+                Calendar week math is full of subtle traps around New Year's Eve,
+                53-week years, and Daylight Saving Time. Vecka handles every one of
+                them with true calendar arithmetic.
+              </p>
+
+              <ul class="iso-rules">
+                <li>
+                  <span class="iso-rule-num">01</span>
+                  <span><strong>Monday starts every week.</strong> Sunday closes it — every week has exactly seven days.</span>
+                </li>
+                <li>
+                  <span class="iso-rule-num">02</span>
+                  <span><strong>Week 1 contains January 4</strong> (equivalently, the year's first Thursday), even if Monday falls in late December.</span>
+                </li>
+                <li>
+                  <span class="iso-rule-num">03</span>
+                  <span><strong>52 or 53 weeks per year.</strong> Years like 2020, 2026, and 2032 carry a 53rd ISO week that can extend into early January.</span>
+                </li>
+                <li>
+                  <span class="iso-rule-num">04</span>
+                  <span><strong>DST-safe intervals.</strong> Spring (167 h) and autumn (169 h) clock shifts never drift week boundaries off Monday midnight.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="etymology-note">
+              <strong>Why “Vecka”?</strong> <em>Vecka</em> is Swedish for “week” —
+              across the Nordics and much of Europe, sprints, holidays, and schedules
+              are spoken in week numbers.
+            </div>
+          </div>
+
+          <div class="iso-tool">
+            <div class="tool-head">
+              <h3 class="tool-title">Date → ISO Week Inspector</h3>
+              <label for="lookup-date" class="sr-only">Choose a date to inspect</label>
+              <input type="date" id="lookup-date" class="date-input">
+            </div>
+
+            <div class="preset-chips" role="group" aria-label="Interesting ISO 8601 edge-case dates">
+              <button type="button" class="preset-chip is-active" data-preset="today">Today</button>
+              <button type="button" class="preset-chip" data-preset="2025-12-29">Dec 29, 2025</button>
+              <button type="button" class="preset-chip" data-preset="2026-12-31">Dec 31, 2026</button>
+              <button type="button" class="preset-chip" data-preset="2027-01-03">Jan 3, 2027</button>
+              <button type="button" class="preset-chip" data-preset="2027-01-04">Jan 4, 2027</button>
+            </div>
+
+            <div class="lookup-result" aria-live="polite">
+              <div class="lookup-hero">
+                <div class="lookup-week-big">
+                  <span class="lookup-week-num tabular" id="lookup-week-num">W—</span>
+                  <span class="metric-sub tabular" id="lookup-iso-year">ISO Year —</span>
+                </div>
+                <span class="lookup-iso-code" id="lookup-iso-code">—</span>
+              </div>
+
+              <div class="lookup-strip" id="lookup-strip" aria-label="Seven days of the inspected ISO week"></div>
+
+              <div class="lookup-details">
+                <div class="lookup-kv">
+                  <span>Week starts</span>
+                  <strong class="tabular" id="lookup-start">—</strong>
+                </div>
+                <div class="lookup-kv">
+                  <span>Week ends</span>
+                  <strong class="tabular" id="lookup-end">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <p class="lookup-note" id="lookup-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="download-section" id="download">
+      <div class="container">
+        <div class="download-card">
+          <p class="section-eyebrow">Get Vecka</p>
+          <h2 class="download-title">One less reason to open Calendar.</h2>
+          <p class="download-desc">
+            Download the latest macOS build from GitHub Releases, or clone the
+            repository and build it straight from Xcode.
+          </p>
+
+          <div class="download-actions">
+            <a class="btn btn-primary" id="dl-dmg-btn" href="https://github.com/etammam/veka/releases" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="dl-dmg-label">Download macOS App</span>
+            </a>
+
+            <a class="btn btn-secondary" id="dl-zip-btn" href="https://github.com/etammam/veka/releases" target="_blank" rel="noopener noreferrer" hidden>
+              <span>Download .zip</span>
+            </a>
+
+            <a class="btn btn-secondary" href="https://github.com/etammam/veka" target="_blank" rel="noopener noreferrer">
+              <span>Browse Source</span>
+            </a>
+          </div>
+
+          <p class="download-foot" id="dl-meta">
+            Requires macOS 15.7 or later · Built with SwiftUI ·
+            <a href="https://github.com/etammam/veka/releases" target="_blank" rel="noopener noreferrer">All releases</a>
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <script>
-    (function () {
-      var now = new Date();
-      var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-      var dayNum = d.getUTCDay() || 7;
-      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-      var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      var week = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
-      document.getElementById("this-week").textContent = "This week · Week " + week;
-    })();
-  </script>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Vecka · ISO 8601 · Weeks start Monday</span>
+      <div class="footer-links">
+        <span>Built with SwiftUI</span>
+        <a href="https://github.com/etammam/veka" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/etammam/veka/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
 </body>
 </html>
