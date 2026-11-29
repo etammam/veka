@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/etammam/veka/compare/v1.0.0...v1.0.1) (2026-11-29)
+
+### Bug Fixes
+
+* add macOS application icon assets ([2268fdc](https://github.com/etammam/veka/commit/2268fdc20fd0219556c859c177dde7cfcef16665))
+
 ## 1.0.0 (2026-11-29)
 
 ### Features
