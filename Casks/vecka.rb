@@ -1,6 +1,6 @@
 cask "vecka" do
   version "1.0.0"
-  sha256 :no_check
+  sha256 "70b4ad666fafbe72fac735c175412648652f145fadaf4a485e120d286ffd4789"
 
   url "https://github.com/etammam/veka/releases/download/v#{version}/Vecka-#{version}.dmg"
   name "Vecka"
