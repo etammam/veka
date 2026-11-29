@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vecka — ISO week numbers in your menu bar</title>
+  <meta name="description" content="Vecka is a small macOS menu bar app that always shows the current ISO 8601 week number.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vecka — ISO week numbers in your menu bar">
+  <meta property="og:description" content="A tiny macOS menu bar app that always shows the current ISO 8601 week number.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230071e3'/%3E%3Ctext x='50' y='70' font-family='Helvetica,Arial,sans-serif' font-size='56' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EV%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1d1d1f;
+      --muted: #6e6e73;
+      --card: #f5f5f7;
+      --accent: #0071e3;
+      --line: #d2d2d7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --fg: #f5f5f7;
+        --muted: #a1a1a6;
+        --card: #1c1c1e;
+        --accent: #2997ff;
+        --line: #3a3a3c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 72px 16px 64px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+    .badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 24px 0 16px;
+    }
+    h1 span { color: var(--accent); }
+    .lede {
+      font-size: clamp(17px, 2.4vw, 20px);
+      color: var(--muted);
+      max-width: 34em;
+      margin: 0 0 36px;
+    }
+    .menubar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 48px;
+      overflow: hidden;
+    }
+    .menubar .app {
+      color: var(--fg);
+      font-weight: 600;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .features li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .features h2 {
+      font-size: 15px;
+      margin: 0 0 6px;
+    }
+    .features p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge"><span class="dot"></span><span id="this-week">This week</span></div>
+    <h1>The week number,<br>always in <span>sight</span>.</h1>
+    <p class="lede">
+      Vecka is a tiny macOS menu bar app that shows the current ISO 8601 week
+      number. Glance up, know the week — no calendar app required.
+    </p>
+
+    <div class="menubar" aria-hidden="true">
+      <span>9:41</span>
+      <span class="app">Week 48</span>
+    </div>
+
+    <ul class="features">
+      <li>
+        <h2>At a glance</h2>
+        <p>The week number lives in the menu bar and rolls over automatically at midnight.</p>
+      </li>
+      <li>
+        <h2>Week boundaries</h2>
+        <p>See exactly when the current week starts and ends, even across year changes.</p>
+      </li>
+      <li>
+        <h2>Year by weeks</h2>
+        <p>Browse the whole year as a Monday-to-Sunday grid organized by week number.</p>
+      </li>
+    </ul>
+
+    <footer>
+      <span>ISO 8601 · Weeks start Monday</span>
+      <span>Built with SwiftUI</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var now = new Date();
+      var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      var dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      var week = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+      document.getElementById("this-week").textContent = "This week · Week " + week;
+    })();
+  </script>
+</body>
+</html>
