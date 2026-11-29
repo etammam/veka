@@ -90,6 +90,12 @@
             }
         ],
         [
+            "@semantic-release/exec",
+            {
+                "prepareCmd": "rm -rf dist && mkdir -p dist && xcodebuild -project Vecka.xcodeproj -scheme Vecka -configuration Release -destination \"generic/platform=macOS\" -derivedDataPath dist/DerivedData MARKETING_VERSION=\"${nextRelease.version}\" CURRENT_PROJECT_VERSION=\"$GITHUB_RUN_NUMBER\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- build && codesign --verify --deep --strict \"dist/DerivedData/Build/Products/Release/Vecka.app\" && ditto -c -k --keepParent \"dist/DerivedData/Build/Products/Release/Vecka.app\" \"dist/Vecka-${nextRelease.version}.zip\" && hdiutil create -volname Vecka -srcfolder \"dist/DerivedData/Build/Products/Release/Vecka.app\" -ov -format UDZO \"dist/Vecka-${nextRelease.version}.dmg\" && SHA=$(shasum -a 256 \"dist/Vecka-${nextRelease.version}.dmg\" | awk '{print $1}') && ruby -e 'p=\"Casks/vecka.rb\"; s=File.read(p); s.sub!(/version \"[^\"]+\"/, \"version \\\"#{ARGV[0]}\\\"\") or abort(\"version not found\"); s.sub!(/sha256 (?:\"[^\"]+\"|:no_check)/, \"sha256 \\\"#{ARGV[1]}\\\"\") or abort(\"sha256 not found\"); File.write(p, s)' \"${nextRelease.version}\" \"$SHA\""
+            }
+        ],
+        [
             "@semantic-release/changelog",
             {
                 "changelogFile": "CHANGELOG.md"
@@ -99,12 +105,21 @@
             "@semantic-release/git",
             {
                 "assets": [
-                    "CHANGELOG.md"
+                    "CHANGELOG.md",
+                    "Casks/vecka.rb"
                 ],
                 "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
             }
         ],
-        "@semantic-release/github"
+        [
+            "@semantic-release/github",
+            {
+                "assets": [
+                    "dist/Vecka-*.zip",
+                    "dist/Vecka-*.dmg"
+                ]
+            }
+        ]
     ],
     "preset": "conventionalcommits",
     "releaseRules": [
